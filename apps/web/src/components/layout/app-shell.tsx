@@ -1,3 +1,4 @@
+import { LogIn } from "lucide-react";
 import type { ReactNode } from "react";
 import { type NavItem, navigation } from "@/config/site";
 import { hasRole, useAuth } from "@/lib/auth";
@@ -13,7 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
   return (
     <TopNavLayout
-      items={visibleNavigation(user)}
+      items={user ? visibleNavigation(user) : [...visibleNavigation(user), { title: "Sign in", href: "/login", icon: LogIn }]}
       user={user ? { user: { name: user.name, email: user.email, role: user.role }, onSignOut: () => void signOut() } : undefined}
     >
       {children}

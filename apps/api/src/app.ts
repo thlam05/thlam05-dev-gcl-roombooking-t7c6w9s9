@@ -6,6 +6,7 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 import pinoHttp from "pino-http";
+import { errorHandler } from "./errors";
 import { apiRouter } from "./routes";
 
 export function createApp() {
@@ -17,7 +18,18 @@ export function createApp() {
   // Monitoring tab reads requests per second, error rate and response time from. Removing it,
   // or turning it off in production, empties those charts. Don't log bodies, cookies or
   // Authorization headers.
-  app.use(pinoHttp());
+  app.use(
+    pinoHttp({
+      serializers: {
+        // Method and path only: no headers (cookies) and no query string (tokens).
+        req: (req: { id?: unknown; method?: string; url?: string }) => ({
+          id: req.id,
+          method: req.method,
+          url: req.url?.split("?")[0],
+        }),
+      },
+    }),
+  );
   app.use(express.json());
   app.use(cookieParser());
   app.use(
@@ -35,6 +47,7 @@ export function createApp() {
   });
 
   app.use("/api", apiRouter);
+  app.use("/api", errorHandler);
 
   // In production, serve the built web client from the same process.
   const clientDist = path.resolve(process.cwd(), "../web/dist");

@@ -35,9 +35,10 @@ export const users = pgTable(
   "users",
   {
     id: serial("id").primaryKey(),
-    name: text("name").notNull(),
-    email: text("email").notNull(),
-    passwordHash: text("password_hash").notNull(),
+    // name, email and password_hash are nulled when an account is deleted.
+    name: text("name"),
+    email: text("email"),
+    passwordHash: text("password_hash"),
     role: text("role").$type<UserRole>().notNull().default("member"),
     status: text("status").$type<UserStatus>().notNull().default("unconfirmed"),
     createdAt: tstz("created_at").notNull().defaultNow(),

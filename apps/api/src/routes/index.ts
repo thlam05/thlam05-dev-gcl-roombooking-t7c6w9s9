@@ -5,7 +5,7 @@ import { blocksRouter } from "./blocks";
 import { bookingsRouter } from "./bookings";
 import { calendarRouter } from "./calendar";
 import { mailRouter } from "./mail";
-import { membersRouter } from "./members";
+import { meRouter, memberAdminRouter } from "./members";
 import { reportsRouter } from "./reports";
 import { roomsRouter } from "./rooms";
 import { staffRouter } from "./staff";
@@ -14,7 +14,8 @@ export const apiRouter = Router();
 
 apiRouter.use(loadSession);
 apiRouter.use("/auth", authRouter);
-apiRouter.use("/members", membersRouter);
+apiRouter.use("/me", meRouter);
+apiRouter.use("/staff", memberAdminRouter);
 apiRouter.use("/rooms", roomsRouter);
 apiRouter.use("/blocks", blocksRouter);
 apiRouter.use("/calendar", calendarRouter);

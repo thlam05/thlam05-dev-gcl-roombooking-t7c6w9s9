@@ -9,6 +9,8 @@ type Auth = {
   loading: boolean;
   error: Error | null;
   signOut: () => Promise<void>;
+  /** Re-read the session after signing in, or after deleting the account. */
+  refresh: () => Promise<void>;
 };
 
 const AuthContext = createContext<Auth | null>(null);
@@ -22,9 +24,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     client.setQueryData(ME_KEY, null);
     client.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
   }, [client]);
+  const refresh = useCallback(async () => {
+    await client.invalidateQueries({ queryKey: ME_KEY });
+  }, [client]);
   const value = useMemo<Auth>(
-    () => ({ user: me.data ?? null, loading: me.isLoading, error: me.error, signOut }),
-    [me.data, me.isLoading, me.error, signOut],
+    () => ({ user: me.data ?? null, loading: me.isLoading, error: me.error, signOut, refresh }),
+    [me.data, me.isLoading, me.error, signOut, refresh],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

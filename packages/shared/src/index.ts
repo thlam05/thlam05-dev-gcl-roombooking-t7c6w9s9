@@ -18,3 +18,29 @@ export const CurrentUserSchema = z.object({
   role: RoleSchema,
 });
 export type CurrentUser = z.infer<typeof CurrentUserSchema>;
+
+/** Error body of every /api failure: `{ error: { code, message } }`. */
+export const ApiErrorBodySchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
+
+export const PASSWORD_MIN_LENGTH = 10;
+
+const emailField = z.string().trim().toLowerCase().email().max(254);
+const passwordField = z.string().min(PASSWORD_MIN_LENGTH).max(200);
+const nameField = z.string().trim().min(1).max(100);
+const tokenField = z.string().min(1).max(200);
+
+export const SignupSchema = z.object({ name: nameField, email: emailField, password: passwordField });
+export const ConfirmSchema = z.object({ token: tokenField });
+export const LoginSchema = z.object({ email: emailField, password: z.string().min(1).max(200) });
+export const ResetRequestSchema = z.object({ email: emailField });
+export const ResetSchema = z.object({ token: tokenField, password: passwordField });
+export const MemberStatusSchema = z.object({ status: z.enum(["active", "closed"]) });
+export const StaffAccountSchema = SignupSchema;
+
+export type MemberSummary = {
+  id: number;
+  name: string;
+  email: string;
+  status: "unconfirmed" | "active" | "closed";
+  createdAt: string;
+};

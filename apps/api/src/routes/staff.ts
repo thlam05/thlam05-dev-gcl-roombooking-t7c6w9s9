@@ -212,12 +212,15 @@ staffRouter.post(
     for (const booking of clashing) {
       await audit(actor(req), "booking.cancel_staff", "booking", booking.id);
       if (booking.userId !== null) {
-        await enqueueEmail("booking_cancelled_staff", booking.userId, {
-          bookingId: booking.id,
-          roomId: booking.roomId,
-          startsAt: booking.startsAt.toISOString(),
-          endsAt: booking.endsAt.toISOString(),
-          reason,
+        await enqueueEmail("booking_cancelled_staff", {
+          userId: booking.userId,
+          data: {
+            bookingId: booking.id,
+            roomId: booking.roomId,
+            startsAt: booking.startsAt.toISOString(),
+            endsAt: booking.endsAt.toISOString(),
+            reason,
+          },
         });
       }
     }

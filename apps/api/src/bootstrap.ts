@@ -8,14 +8,17 @@ const STATEMENTS = [
   `CREATE EXTENSION IF NOT EXISTS btree_gist`,
   `CREATE TABLE IF NOT EXISTS users (
     id serial PRIMARY KEY,
-    name text NOT NULL,
-    email text NOT NULL,
-    password_hash text NOT NULL,
+    name text,
+    email text,
+    password_hash text,
     role text NOT NULL DEFAULT 'member' CONSTRAINT users_role_check CHECK (role IN ('member', 'staff')),
     status text NOT NULL DEFAULT 'unconfirmed'
       CONSTRAINT users_status_check CHECK (status IN ('unconfirmed', 'active', 'closed', 'deleted')),
     created_at timestamptz NOT NULL DEFAULT now()
   )`,
+  `ALTER TABLE users ALTER COLUMN name DROP NOT NULL`,
+  `ALTER TABLE users ALTER COLUMN email DROP NOT NULL`,
+  `ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL`,
   `CREATE UNIQUE INDEX IF NOT EXISTS users_email_key ON users (email)`,
   `CREATE TABLE IF NOT EXISTS sessions (
     id text PRIMARY KEY,

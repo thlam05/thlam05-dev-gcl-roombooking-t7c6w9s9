@@ -1,4 +1,4 @@
-import type { CurrentUser, Health } from "@scaffold/shared";
+import type { CurrentUser, Health, MemberSummary } from "@scaffold/shared";
 
 export type Room = { id: number; name: string; seats: number; description: string; status: "open" | "closed" };
 export type RoomInput = Pick<Room, "name" | "seats" | "description" | "status">;
@@ -17,6 +17,12 @@ export class ApiError extends Error {
   ) {
     super(message);
   }
+
+  /** The API's machine-readable error code, when it sent one. */
+  get code(): string | undefined {
+    const error = (this.body as { error?: { code?: string } } | undefined)?.error;
+    return typeof error === "object" ? error?.code : undefined;
+  }
 }
 
 async function toJson<T>(res: Response): Promise<T> {
@@ -25,9 +31,10 @@ async function toJson<T>(res: Response): Promise<T> {
     let body: unknown;
     try {
       body = JSON.parse(message);
-      const error = (body as { error?: string | { code?: string } }).error;
+      // The API sends { error: { code, message } }; a bare string is tolerated.
+      const error = (body as { error?: string | { code?: string; message?: string } }).error;
       if (typeof error === "string") message = error;
-      else if (error?.code) message = error.code;
+      else if (error) message = error.message ?? error.code ?? message;
     } catch {
       // Not JSON: keep the raw text.
     }
@@ -71,5 +78,25 @@ export const api = {
   createBlock: (input: BlockInput) =>
     request<{ block: Block; cancelled: number }>("/api/staff/blocks", { method: "POST", body: input }),
   removeBlock: (id: number) => request<{ ok: boolean }>(`/api/staff/blocks/${id}`, { method: "DELETE" }),
+  signUp: (body: { name: string; email: string; password: string }) =>
+    request<{ ok: boolean }>("/api/auth/signup", { method: "POST", body }),
+  confirm: (token: string) => request<{ ok: boolean }>("/api/auth/confirm", { method: "POST", body: { token } }),
+  signIn: (body: { email: string; password: string }) =>
+    request<{ user: CurrentUser }>("/api/auth/login", { method: "POST", body }),
+  resetRequest: (email: string) =>
+    request<{ ok: boolean }>("/api/auth/reset-request", { method: "POST", body: { email } }),
+  reset: (body: { token: string; password: string }) =>
+    request<{ ok: boolean }>("/api/auth/reset", { method: "POST", body }),
+  deleteMe: () => request<{ ok: boolean }>("/api/me", { method: "DELETE" }),
+  staff: {
+    members: () => request<{ members: MemberSummary[] }>("/api/staff/members"),
+    setStatus: (id: number, status: "active" | "closed") =>
+      request<{ ok: boolean }>(`/api/staff/members/${id}`, { method: "PATCH", body: { status } }),
+    deleteMember: (id: number) => request<{ ok: boolean }>(`/api/staff/members/${id}`, { method: "DELETE" }),
+    accounts: () => request<{ staff: { id: number; name: string; email: string }[] }>("/api/staff/staff-accounts"),
+    createAccount: (body: { name: string; email: string; password: string }) =>
+      request<{ id: number }>("/api/staff/staff-accounts", { method: "POST", body }),
+    removeAccount: (id: number) => request<{ ok: boolean }>(`/api/staff/staff-accounts/${id}`, { method: "DELETE" }),
+  },
   signOut: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
 };

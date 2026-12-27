@@ -71,7 +71,7 @@ export async function resolveSession(
     return null;
   }
   await db.update(sessions).set({ lastSeenAt: now }).where(eq(sessions.id, sessionId));
-  return { id: row.id, name: row.name, email: row.email, role: row.role };
+  return { id: row.id, name: row.name ?? "", email: row.email ?? "", role: row.role };
 }
 
 /** Attaches req.user when the request carries a live session; never rejects. */
@@ -93,7 +93,7 @@ export const loadSession: RequestHandler = async (req, res, next) => {
 };
 
 function deny(res: Response, status: 401 | 403, message: string) {
-  res.status(status).json({ error: message });
+  res.status(status).json({ error: { code: status === 401 ? "UNAUTHENTICATED" : "FORBIDDEN", message } });
 }
 
 /** Any signed-in, active account (members and staff). */

@@ -1,9 +1,10 @@
-import { Clock, DoorOpen, Ban } from "lucide-react";
+import { Ban, Clock, DoorOpen, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Link } from "@/lib/router";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const tools = [
+  { href: "/staff/members", title: "Members", description: "Close, reopen or delete members, and manage staff accounts.", icon: Users },
   { href: "/staff/rooms", title: "Rooms", description: "Add rooms and change seats, description or status.", icon: DoorOpen },
   { href: "/staff/hours", title: "Hours", description: "Set opening hours for each weekday.", icon: Clock },
   { href: "/staff/blocks", title: "Blocks", description: "Close a room for an event, cleaning or repair.", icon: Ban },

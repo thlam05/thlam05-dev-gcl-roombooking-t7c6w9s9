@@ -109,7 +109,7 @@ describe.skipIf(!hasDb)("staff rooms, hours and blocks", () => {
     expect(second.status).toBe(201);
     const [after] = await db.select().from(bookings).where(eq(bookings.id, booking!.id));
     expect(after!.status).toBe("cancelled_staff");
-    expect(outbox).toEqual([expect.objectContaining({ kind: "booking_cancelled_staff", toUserId: m!.id })]);
+    expect(outbox).toEqual([expect.objectContaining({ kind: "booking_cancelled_staff", target: expect.objectContaining({ userId: m!.id }) })]);
 
     const blockId = second.body.block.id as number;
     const listed = await request(app).get("/api/staff/blocks").set("Cookie", staff);

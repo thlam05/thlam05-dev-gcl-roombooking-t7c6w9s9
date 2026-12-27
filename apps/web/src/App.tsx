@@ -3,10 +3,15 @@ import { Route, Switch } from "wouter";
 import { AppShell } from "@/components/layout/app-shell";
 import { LoadingState } from "@/components/layout/states";
 import { RequireRole } from "@/lib/auth";
+import ConfirmPage from "./pages/ConfirmPage";
 import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
 import MyBookingsPage from "./pages/MyBookingsPage";
+import ResetPage from "./pages/ResetPage";
+import SignUpPage from "./pages/SignUpPage";
 import StaffPage from "./pages/StaffPage";
 import StaffBlocksPage from "./pages/staff/StaffBlocksPage";
+import StaffMembersPage from "./pages/staff/StaffMembersPage";
 import StaffHoursPage from "./pages/staff/StaffHoursPage";
 import StaffRoomsPage from "./pages/staff/StaffRoomsPage";
 
@@ -20,6 +25,10 @@ export default function App() {
       <Suspense fallback={<LoadingState rows={3} />}>
         <Switch>
           <Route path="/" component={HomePage} />
+          <Route path="/signup" component={SignUpPage} />
+          <Route path="/confirm" component={ConfirmPage} />
+          <Route path="/login" component={LoginPage} />
+          <Route path="/reset" component={ResetPage} />
           <Route path="/my-bookings">
             <RequireRole role="member">
               <MyBookingsPage />
@@ -30,7 +39,12 @@ export default function App() {
               <StaffPage />
             </RequireRole>
           </Route>
-          <Route path="/staff/rooms">
+          <Route path="/staff/members">
+<RequireRole role="staff">
+<StaffMembersPage />
+</RequireRole>
+</Route>
+<Route path="/staff/rooms">
             <RequireRole role="staff">
               <StaffRoomsPage />
             </RequireRole>

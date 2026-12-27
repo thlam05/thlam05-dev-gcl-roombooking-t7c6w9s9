@@ -38,7 +38,10 @@ describe.skipIf(!hasDb)("foundation against Postgres", () => {
 
   it("seeds rooms, hours and settings once", async () => {
     const seeded = await db.select().from(rooms);
-    expect(seeded.filter((r) => r.name !== "Constraint room")).toHaveLength(6);
+    // Other db specs share this database and add their own rooms, so look at the seeded names only.
+    const seedNames = ["Quiet Study 1", "Quiet Study 2", "Group Room A", "Group Room B", "Workshop Room", "Meeting Room"];
+    const names = seeded.map((r) => r.name).filter((n) => seedNames.includes(n));
+    expect(names.sort()).toEqual([...seedNames].sort());
     const hours = await db.select().from(openingHours);
     expect(hours.map((h) => h.weekday).sort()).toEqual([1, 2, 3, 4, 5, 6]);
     const map = Object.fromEntries((await db.select().from(settings)).map((s) => [s.key, s.value]));
