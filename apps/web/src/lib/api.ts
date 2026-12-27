@@ -1,9 +1,19 @@
 import type { CurrentUser, Health } from "@scaffold/shared";
 
+export type Room = { id: number; name: string; seats: number; description: string; status: "open" | "closed" };
+export type RoomInput = Pick<Room, "name" | "seats" | "description" | "status">;
+export type HoursRow = { weekday: number; opens: string; closes: string };
+export type Block = { id: number; roomId: number; startsAt: string; endsAt: string; reason: string };
+export type BlockInput = { roomId: number; startsAt: string; endsAt: string; reason: string; confirm?: boolean };
+export type ConflictingBooking = { id: number; roomId: number; startsAt: string; endsAt: string };
+
+export const BLOCK_REASONS = ["Event", "Cleaning", "Repair", "Library closed", "Other"] as const;
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    readonly body?: unknown,
   ) {
     super(message);
   }
@@ -12,12 +22,16 @@ export class ApiError extends Error {
 async function toJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let message = await res.text();
+    let body: unknown;
     try {
-      message = (JSON.parse(message) as { error?: string }).error ?? message;
+      body = JSON.parse(message);
+      const error = (body as { error?: string | { code?: string } }).error;
+      if (typeof error === "string") message = error;
+      else if (error?.code) message = error.code;
     } catch {
       // Not JSON: keep the raw text.
     }
-    throw new ApiError(res.status, message || `Request failed (${res.status})`);
+    throw new ApiError(res.status, message || `Request failed (${res.status})`, body);
   }
   return (await res.json()) as T;
 }
@@ -46,5 +60,16 @@ export const api = {
       throw err;
     }
   },
+  rooms: () => request<{ rooms: Room[] }>("/api/rooms").then((r) => r.rooms),
+  createRoom: (input: RoomInput) => request<{ room: Room }>("/api/staff/rooms", { method: "POST", body: input }),
+  updateRoom: (id: number, input: Partial<RoomInput>) =>
+    request<{ room: Room }>(`/api/staff/rooms/${id}`, { method: "PATCH", body: input }),
+  hours: () => request<{ hours: HoursRow[] }>("/api/staff/opening-hours").then((r) => r.hours),
+  saveHours: (hours: HoursRow[]) =>
+    request<{ hours: HoursRow[] }>("/api/staff/opening-hours", { method: "PUT", body: { hours } }),
+  blocks: () => request<{ blocks: Block[] }>("/api/staff/blocks").then((r) => r.blocks),
+  createBlock: (input: BlockInput) =>
+    request<{ block: Block; cancelled: number }>("/api/staff/blocks", { method: "POST", body: input }),
+  removeBlock: (id: number) => request<{ ok: boolean }>(`/api/staff/blocks/${id}`, { method: "DELETE" }),
   signOut: () => request<{ ok: boolean }>("/api/auth/logout", { method: "POST" }),
 };

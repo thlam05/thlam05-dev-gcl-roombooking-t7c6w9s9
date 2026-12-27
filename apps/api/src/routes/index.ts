@@ -8,6 +8,7 @@ import { mailRouter } from "./mail";
 import { membersRouter } from "./members";
 import { reportsRouter } from "./reports";
 import { roomsRouter } from "./rooms";
+import { staffRouter } from "./staff";
 
 export const apiRouter = Router();
 
@@ -20,3 +21,4 @@ apiRouter.use("/calendar", calendarRouter);
 apiRouter.use("/bookings", bookingsRouter);
 apiRouter.use("/reports", reportsRouter);
 apiRouter.use("/mail", mailRouter);
+apiRouter.use("/staff", staffRouter);

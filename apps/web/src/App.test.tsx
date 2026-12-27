@@ -75,7 +75,7 @@ describe("app shell", () => {
   it("lets staff into staff pages and shows the Staff link", async () => {
     stubApi({ status: 200, body: { user: staff } });
     renderAt("/staff");
-    expect(await screen.findByText("Nothing to manage yet")).toBeInTheDocument();
+    expect(await screen.findByText("Manage rooms, opening hours and blocks.")).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByRole("link", { name: "Staff" }).length).toBeGreaterThan(0));
   });
 

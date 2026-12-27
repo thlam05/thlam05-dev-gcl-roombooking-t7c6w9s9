@@ -6,6 +6,9 @@ import { RequireRole } from "@/lib/auth";
 import HomePage from "./pages/HomePage";
 import MyBookingsPage from "./pages/MyBookingsPage";
 import StaffPage from "./pages/StaffPage";
+import StaffBlocksPage from "./pages/staff/StaffBlocksPage";
+import StaffHoursPage from "./pages/staff/StaffHoursPage";
+import StaffRoomsPage from "./pages/staff/StaffRoomsPage";
 
 // Example pages (src/examples) exist only in development: in a production build
 // `import.meta.env.DEV` is false, so this import is removed from the bundle.
@@ -25,6 +28,21 @@ export default function App() {
           <Route path="/staff">
             <RequireRole role="staff">
               <StaffPage />
+            </RequireRole>
+          </Route>
+          <Route path="/staff/rooms">
+            <RequireRole role="staff">
+              <StaffRoomsPage />
+            </RequireRole>
+          </Route>
+          <Route path="/staff/hours">
+            <RequireRole role="staff">
+              <StaffHoursPage />
+            </RequireRole>
+          </Route>
+          <Route path="/staff/blocks">
+            <RequireRole role="staff">
+              <StaffBlocksPage />
             </RequireRole>
           </Route>
           {ExampleRoutes && <Route path="/examples/*?" component={ExampleRoutes} />}

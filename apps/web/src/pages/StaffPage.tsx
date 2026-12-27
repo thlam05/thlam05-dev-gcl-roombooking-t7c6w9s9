@@ -1,12 +1,31 @@
-import { ShieldCheck } from "lucide-react";
+import { Clock, DoorOpen, Ban } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
-import { EmptyState } from "@/components/layout/states";
+import { Link } from "@/lib/router";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
+const tools = [
+  { href: "/staff/rooms", title: "Rooms", description: "Add rooms and change seats, description or status.", icon: DoorOpen },
+  { href: "/staff/hours", title: "Hours", description: "Set opening hours for each weekday.", icon: Clock },
+  { href: "/staff/blocks", title: "Blocks", description: "Close a room for an event, cleaning or repair.", icon: Ban },
+];
 
 export default function StaffPage() {
   return (
     <>
-      <PageHeader title="Staff" description="Manage rooms, blocks, members and reports." />
-      <EmptyState icon={ShieldCheck} title="Nothing to manage yet" description="Staff tools will appear here." />
+      <PageHeader title="Staff" description="Manage rooms, opening hours and blocks." />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {tools.map((t) => (
+          <Link key={t.href} href={t.href} className="rounded-xl focus-visible:ring-2 focus-visible:ring-ring">
+            <Card className="h-full transition-colors hover:bg-muted">
+              <CardHeader>
+                <t.icon className="size-5 text-muted-foreground" aria-hidden />
+                <CardTitle>{t.title}</CardTitle>
+                <CardDescription>{t.description}</CardDescription>
+              </CardHeader>
+            </Card>
+          </Link>
+        ))}
+      </div>
     </>
   );
 }
