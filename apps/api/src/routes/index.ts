@@ -8,6 +8,7 @@ import { mailRouter } from "./mail";
 import { meRouter, memberAdminRouter } from "./members";
 import { reportsRouter } from "./reports";
 import { roomsRouter } from "./rooms";
+import { staffMailRouter } from "./staff-mail";
 import { staffRouter } from "./staff";
 
 export const apiRouter = Router();
@@ -15,6 +16,7 @@ export const apiRouter = Router();
 apiRouter.use(loadSession);
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/me", meRouter);
+apiRouter.use("/staff/emails", staffMailRouter);
 apiRouter.use("/staff", memberAdminRouter);
 apiRouter.use("/rooms", roomsRouter);
 apiRouter.use("/blocks", blocksRouter);

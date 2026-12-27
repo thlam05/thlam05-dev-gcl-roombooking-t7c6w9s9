@@ -9,7 +9,7 @@ import {
   findAlternatives,
   type BookingSettings,
 } from "./booking-rules";
-import { enqueueEmail } from "./mail-port";
+import { enqueueEmail } from "./outbox";
 import { addDays, localDate, localParts, startOfLocalDay } from "./time";
 
 export type BookingInput = { roomId: number; startsAt: Date; endsAt: Date };

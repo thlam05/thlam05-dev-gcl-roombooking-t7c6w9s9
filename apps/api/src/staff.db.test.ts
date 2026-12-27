@@ -4,7 +4,8 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "./app";
 import { bootstrap } from "./bootstrap";
-import { outbox } from "./email";
+import { mailSince, markMail } from "./mail-test-utils";
+import { renderEmail, type EmailData } from "./mail-templates";
 import { seed } from "./seed";
 import { createSession } from "./session";
 
@@ -88,6 +89,7 @@ describe.skipIf(!hasDb)("staff rooms, hours and blocks", () => {
     const start = new Date(Date.UTC(2032, 0, 6, 10));
     const end = new Date(Date.UTC(2032, 0, 6, 11));
     const [booking] = await db.insert(bookings).values({ roomId, userId: m!.id, startsAt: start, endsAt: end }).returning();
+    await markMail();
     const payload = { roomId, startsAt: "2032-01-06T09:00:00Z", endsAt: "2032-01-06T12:00:00Z", reason: "Cleaning" };
 
     const badReason = await request(app)
@@ -100,7 +102,7 @@ describe.skipIf(!hasDb)("staff rooms, hours and blocks", () => {
     expect(first.status).toBe(409);
     expect(first.body.error.code).toBe("BLOCK_CONFLICTS");
     expect(first.body.error.bookings.map((b: { id: number }) => b.id)).toEqual([booking!.id]);
-    expect(outbox).toHaveLength(0);
+    expect(await mailSince()).toHaveLength(0);
 
     const second = await request(app)
       .post("/api/staff/blocks")
@@ -109,7 +111,10 @@ describe.skipIf(!hasDb)("staff rooms, hours and blocks", () => {
     expect(second.status).toBe(201);
     const [after] = await db.select().from(bookings).where(eq(bookings.id, booking!.id));
     expect(after!.status).toBe("cancelled_staff");
-    expect(outbox).toEqual([expect.objectContaining({ kind: "booking_cancelled_staff", target: expect.objectContaining({ userId: m!.id }) })]);
+    const sent = await mailSince();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ kind: "booking_cancelled_staff", userId: m!.id });
+    expect(renderEmail("booking_cancelled_staff", sent[0]!.data as EmailData).text).not.toMatch(/Room: \n/);
 
     const blockId = second.body.block.id as number;
     const listed = await request(app).get("/api/staff/blocks").set("Cookie", staff);

@@ -10,7 +10,7 @@ import {
 import { and, asc, eq, gt, lt } from "drizzle-orm";
 import { Router, type NextFunction, type Request, type RequestHandler, type Response } from "express";
 import { audit } from "../audit";
-import { enqueueEmail } from "../email";
+import { enqueueEmail } from "../outbox";
 import { requireStaff } from "../session";
 import { currentMonth, isMonth, launchMonth, loadMonthlyReport, monthsBetween, recentAudit, reportToCsv } from "../report";
 import { parseHHMM } from "../time";
@@ -217,7 +217,7 @@ staffRouter.post(
           userId: booking.userId,
           data: {
             bookingId: booking.id,
-            roomId: booking.roomId,
+            roomName: room.name,
             startsAt: booking.startsAt.toISOString(),
             endsAt: booking.endsAt.toISOString(),
             reason,

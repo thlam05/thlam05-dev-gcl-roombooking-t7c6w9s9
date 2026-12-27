@@ -12,4 +12,6 @@ export const config = {
   passwordSeed: () => process.env.PASSWORD_SEED || undefined,
   smtpUrl: () => process.env.SMTP_URL || undefined,
   mailFrom: () => process.env.MAIL_FROM || undefined,
+  // Public origin of the web app, used for the links inside emails.
+  appUrl: () => (process.env.APP_URL || "http://localhost:5000").replace(/\/+$/, ""),
 };

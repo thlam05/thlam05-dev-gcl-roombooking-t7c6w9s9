@@ -11,6 +11,7 @@ import MyBookingsPage from "./pages/MyBookingsPage";
 import ResetPage from "./pages/ResetPage";
 import SignUpPage from "./pages/SignUpPage";
 import StaffPage from "./pages/StaffPage";
+import TestInboxPage from "./pages/TestInboxPage";
 import StaffAuditPage from "./pages/staff/StaffAuditPage";
 import StaffReportPage from "./pages/staff/StaffReportPage";
 import StaffBlocksPage from "./pages/staff/StaffBlocksPage";
@@ -45,6 +46,11 @@ export default function App() {
           <Route path="/staff">
             <RequireRole role="staff">
               <StaffPage />
+            </RequireRole>
+          </Route>
+          <Route path="/staff/test-inbox">
+            <RequireRole role="staff">
+              <TestInboxPage />
             </RequireRole>
           </Route>
           <Route path="/staff/members">

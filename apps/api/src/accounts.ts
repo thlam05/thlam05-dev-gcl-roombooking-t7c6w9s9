@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { bookings, db, sessions, tokens, users } from "@scaffold/db";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { audit } from "./audit";
-import { enqueueEmail } from "./email";
+import { enqueueEmail } from "./outbox";
 import { HttpError } from "./errors";
 
 export const CONFIRM_TTL_MS = 24 * 3600_000;

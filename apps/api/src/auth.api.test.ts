@@ -6,7 +6,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { consumeToken, issueToken } from "./accounts";
 import { createApp } from "./app";
 import { bootstrap } from "./bootstrap";
-import { outbox } from "./email";
+import { mailSince, markMail } from "./mail-test-utils";
 import { resetLockouts } from "./lockout";
 import { hashPassword } from "./password";
 
@@ -54,9 +54,9 @@ async function signIn(email: string) {
   return agent;
 }
 
-function lastToken(kind: string): string {
-  const mail = [...outbox].reverse().find((m) => m.kind === kind);
-  return String(mail?.target.data?.token);
+async function lastToken(kind: string): Promise<string> {
+  const mail = [...(await mailSince())].reverse().find((m) => m.kind === kind);
+  return String(mail?.data.token);
 }
 
 describe.skipIf(!hasDb)("auth API against Postgres", () => {
@@ -69,8 +69,8 @@ describe.skipIf(!hasDb)("auth API against Postgres", () => {
   afterAll(async () => {
     await getPool().end();
   });
-  beforeEach(() => {
-    outbox.length = 0;
+  beforeEach(async () => {
+    await markMail();
     resetLockouts();
   });
 
@@ -81,13 +81,13 @@ describe.skipIf(!hasDb)("auth API against Postgres", () => {
     const [row] = await db.select().from(users).where(eq(users.email, addr));
     expect(row?.status).toBe("unconfirmed");
     expect(row?.passwordHash).not.toContain(PASSWORD);
-    expect(outbox.map((m) => m.kind)).toEqual(["confirm_email"]);
+    expect((await mailSince()).map((m) => m.kind)).toEqual(["confirm_email"]);
 
     const early = await request(app).post("/api/auth/login").send({ email: addr, password: PASSWORD });
     expect(early.status).toBe(403);
     expect(early.body.error.code).toBe("NOT_CONFIRMED");
 
-    const token = lastToken("confirm_email");
+    const token = await lastToken("confirm_email");
     expect((await request(app).post("/api/auth/confirm").send({ token })).status).toBe(200);
     expect((await request(app).post("/api/auth/confirm").send({ token })).status).toBe(400);
     expect((await request(app).post("/api/auth/login").send({ email: addr, password: PASSWORD })).status).toBe(200);
@@ -131,10 +131,10 @@ describe.skipIf(!hasDb)("auth API against Postgres", () => {
     await makeUser(addr);
     const agent = await signIn(addr);
     await request(app).post("/api/auth/reset-request").send({ email: email("nobody") }).expect(200);
-    expect(outbox).toHaveLength(0);
+    expect(await mailSince()).toHaveLength(0);
 
     await request(app).post("/api/auth/reset-request").send({ email: addr }).expect(200);
-    const token = lastToken("password_reset");
+    const token = await lastToken("password_reset");
     const next = fakePassword();
     await request(app).post("/api/auth/reset").send({ token, password: next }).expect(200);
     await request(app).post("/api/auth/reset").send({ token, password: next }).expect(400);
@@ -160,7 +160,7 @@ describe.skipIf(!hasDb)("auth API against Postgres", () => {
     const agent = await signIn(addr);
     await agent.delete("/api/me").expect(200);
 
-    expect(outbox[0]).toMatchObject({ kind: "account_deleted", target: { address: addr } });
+    expect((await mailSince())[0]).toMatchObject({ kind: "account_deleted", address: addr });
     const [after] = await db.select().from(users).where(eq(users.id, user.id));
     expect(after).toMatchObject({ name: null, email: null, passwordHash: null, status: "deleted" });
     const [kept] = await db.select().from(bookings).where(eq(bookings.id, booking!.id));
@@ -194,9 +194,9 @@ describe.skipIf(!hasDb)("auth API against Postgres", () => {
     await agent.delete(`/api/staff/staff-accounts/${created.body.id}`).expect(200);
     await agent.delete(`/api/staff/staff-accounts/${staff.id}`).expect(409);
 
-    outbox.length = 0;
+    await markMail();
     await agent.delete(`/api/staff/members/${member.id}`).expect(200);
-    expect(outbox[0]?.kind).toBe("account_deleted");
+    expect((await mailSince())[0]?.kind).toBe("account_deleted");
     await agent.delete(`/api/staff/members/${member.id}`).expect(404);
 
     const rows = await db.select({ action: auditLog.action, actor: auditLog.actorUserId }).from(auditLog);

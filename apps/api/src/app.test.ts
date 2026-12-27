@@ -10,6 +10,13 @@ describe("GET /api/health", () => {
   });
 });
 
+describe("staff email API", () => {
+  it("rejects anonymous callers", async () => {
+    const res = await request(createApp()).get("/api/staff/emails");
+    expect(res.status).toBe(401);
+  });
+});
+
 describe("feature routers", () => {
   it("are mounted but empty, so unknown paths fall through to 404", async () => {
     for (const area of ["auth", "members", "blocks", "calendar", "reports", "mail"]) {

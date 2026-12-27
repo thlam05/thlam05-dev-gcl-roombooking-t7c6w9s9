@@ -1,4 +1,4 @@
-import { Ban, BarChart3, Clock, DoorOpen, ScrollText, Users } from "lucide-react";
+import { Ban, BarChart3, Clock, DoorOpen, Mail, ScrollText, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Link } from "@/lib/router";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,6 +10,7 @@ const tools = [
   { href: "/staff/blocks", title: "Blocks", description: "Close a room for an event, cleaning or repair.", icon: Ban },
   { href: "/staff/report", title: "Report", description: "Monthly bookings, usage and cancellations.", icon: BarChart3 },
   { href: "/staff/audit", title: "Audit log", description: "Who did what, by id.", icon: ScrollText },
+  { href: "/staff/test-inbox", title: "Test inbox", description: "Every stored email, and any that failed to send.", icon: Mail },
 ];
 
 export default function StaffPage() {

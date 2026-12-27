@@ -19,6 +19,20 @@ export const CurrentUserSchema = z.object({
 });
 export type CurrentUser = z.infer<typeof CurrentUserSchema>;
 
+/** One stored email as the staff test inbox lists it (GET /api/staff/emails). */
+export const StaffEmailSchema = z.object({
+  id: z.number().int(),
+  kind: z.string(),
+  to: z.string(),
+  status: z.enum(["queued", "sent", "failed"]),
+  attempts: z.number().int(),
+  lastError: z.string().nullable(),
+  subject: z.string(),
+  text: z.string(),
+});
+export type StaffEmail = z.infer<typeof StaffEmailSchema>;
+
+export type StaffEmailList = { emails: StaffEmail[]; failedCount: number; maxAttempts: number };
 /** Error body of every /api failure: `{ error: { code, message } }`. */
 export const ApiErrorBodySchema = z.object({ error: z.object({ code: z.string(), message: z.string() }) });
 

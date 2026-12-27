@@ -1,6 +1,5 @@
 import { SignupSchema } from "@scaffold/shared";
 import { describe, expect, it } from "vitest";
-import { enqueueEmail, outbox, setEmailSender } from "./email";
 import { HttpError, parseBody, parseId } from "./errors";
 
 const good = "x".repeat(12);
@@ -30,19 +29,5 @@ describe("parseBody", () => {
     expect(parseId("7")).toBe(7);
     expect(() => parseId("0")).toThrow(HttpError);
     expect(() => parseId("abc")).toThrow(HttpError);
-  });
-});
-
-describe("email interface", () => {
-  it("collects in the fake outbox and can be swapped", async () => {
-    outbox.length = 0;
-    await enqueueEmail("confirm_email", { userId: 1, address: "a@x.example", data: { token: "t" } });
-    expect(outbox).toHaveLength(1);
-    const seen: string[] = [];
-    setEmailSender(async (kind) => void seen.push(kind));
-    await enqueueEmail("account_deleted", { address: "a@x.example" });
-    setEmailSender(null);
-    expect(seen).toEqual(["account_deleted"]);
-    expect(outbox).toHaveLength(1);
   });
 });

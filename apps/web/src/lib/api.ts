@@ -1,4 +1,4 @@
-import type { CurrentUser, Health, MemberSummary } from "@scaffold/shared";
+import type { CurrentUser, Health, MemberSummary, StaffEmailList } from "@scaffold/shared";
 
 export type Room = { id: number; name: string; seats: number; description: string; status: "open" | "closed" };
 export type RoomInput = Pick<Room, "name" | "seats" | "description" | "status">;
@@ -109,6 +109,7 @@ export const api = {
       throw err;
     }
   },
+  staffEmails: () => request<StaffEmailList>("/api/staff/emails"),
   calendar: async (date: string): Promise<CalendarRoom[]> =>
     (await request<{ rooms?: CalendarRoom[] }>(`/api/calendar?date=${encodeURIComponent(date)}`)).rooms ?? [],
   myBookings: async (): Promise<MyBooking[]> =>
