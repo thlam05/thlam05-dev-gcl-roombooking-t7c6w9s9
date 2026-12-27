@@ -1,7 +1,7 @@
 import { PASSWORD_MIN_LENGTH } from "@scaffold/shared";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { AuthCard, errorText } from "@/components/auth-card";
+import { AUTH_ERROR_ID, AuthCard, errorText } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -37,12 +37,22 @@ export default function SignUpPage() {
         <FieldGroup>
           <Field>
             <FieldLabel htmlFor="signup-name">Name</FieldLabel>
-            <Input id="signup-name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              id="signup-name"
+              autoComplete="name"
+              required
+              aria-invalid={signUp.isError || undefined}
+              aria-describedby={signUp.isError ? AUTH_ERROR_ID : undefined}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </Field>
           <Field>
             <FieldLabel htmlFor="signup-email">Email</FieldLabel>
             <Input
               id="signup-email"
+              aria-invalid={signUp.isError || undefined}
+              aria-describedby={signUp.isError ? AUTH_ERROR_ID : undefined}
               type="email"
               autoComplete="email"
               required
@@ -54,6 +64,8 @@ export default function SignUpPage() {
             <FieldLabel htmlFor="signup-password">Password</FieldLabel>
             <Input
               id="signup-password"
+              aria-invalid={signUp.isError || undefined}
+              aria-describedby={signUp.isError ? AUTH_ERROR_ID : undefined}
               type="password"
               autoComplete="new-password"
               required

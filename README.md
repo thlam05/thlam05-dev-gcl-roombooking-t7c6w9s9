@@ -52,6 +52,20 @@ npm run db:generate           # only with a database: create the SQL migration f
 npm run db:migrate            # apply it (or: npm run db:push for prototyping)
 ```
 
+## Configuration
+
+All settings are environment variables (see `.env.example`; `apps/api/src/config.ts` reads them).
+
+| Variable               | Default         | Purpose                                                                                         |
+| ---------------------- | --------------- | ----------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`         | none            | PostgreSQL connection string (required: the app stores data).                                   |
+| `PASSWORD_SEED`        | none            | Password for the demo accounts `member@`, `member-2@` and `staff@demo.example`. They are created at startup only when this is set. Set it as a workspace secret, never commit a value. |
+| `APP_TIMEZONE`         | `Europe/London` | IANA time zone the library works in: opening hours, the booking day and the calendar use it.    |
+| `SMTP_URL`             | none            | SMTP connection URL used to send confirmation and reset emails. Without it mail is not sent.    |
+| `MAIL_FROM`            | none            | The From address on those emails.                                                               |
+| `SESSION_IDLE_MINUTES` | `30`            | A session ends after this many minutes without activity (it also ends after 12 hours in all).   |
+| `PORT`                 | `5000`          | Port the API listens on.                                                                        |
+
 ## Develop
 
 ```bash
@@ -123,6 +137,17 @@ npm run test                       # Vitest: API (supertest) + web (Testing Libr
 npm run test:e2e --workspace @scaffold/web   # Playwright (installs a browser on first run)
 npm run format                     # Prettier
 ```
+
+### Accessibility checks
+
+The Playwright suite in `apps/web/e2e` covers a keyboard-only booking flow (sign in, find a
+room, book it, cancel it), visible focus, form errors linked to their fields with
+`aria-describedby`, a 640px-wide layout standing in for 200% zoom, and an axe-core scan of
+each main page (serious and critical violations fail). The specs that sign in read
+`PASSWORD_SEED` and skip without it, so run the API and the specs with the same value.
+
+`apps/api/src/personal-data.test.ts` asserts that a person is stored as only name, email and
+password_hash.
 
 ## Claude Code skills
 

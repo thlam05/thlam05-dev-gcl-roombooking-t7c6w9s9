@@ -23,7 +23,7 @@ export function AuthCard({
       </CardHeader>
       <CardContent className="space-y-4">
         {error ? (
-          <Alert variant="destructive" role="alert">
+          <Alert variant="destructive" role="alert" id={AUTH_ERROR_ID}>
             <AlertCircle />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
@@ -33,6 +33,8 @@ export function AuthCard({
     </Card>
   );
 }
+
+export const AUTH_ERROR_ID = "auth-error";
 
 export const errorText = (err: unknown) =>
   err instanceof Error ? err.message : "Something went wrong. Please try again.";

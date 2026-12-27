@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useLocation } from "wouter";
-import { AuthCard, errorText } from "@/components/auth-card";
+import { AUTH_ERROR_ID, AuthCard, errorText } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -39,6 +39,8 @@ export default function LoginPage() {
             <FieldLabel htmlFor="login-email">Email</FieldLabel>
             <Input
               id="login-email"
+              aria-invalid={signIn.isError || undefined}
+              aria-describedby={signIn.isError ? AUTH_ERROR_ID : undefined}
               type="email"
               autoComplete="email"
               required
@@ -50,6 +52,8 @@ export default function LoginPage() {
             <FieldLabel htmlFor="login-password">Password</FieldLabel>
             <Input
               id="login-password"
+              aria-invalid={signIn.isError || undefined}
+              aria-describedby={signIn.isError ? AUTH_ERROR_ID : undefined}
               type="password"
               autoComplete="current-password"
               required

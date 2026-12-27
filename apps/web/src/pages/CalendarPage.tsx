@@ -77,7 +77,11 @@ function BookDialog({ target, isStaff, onClose }: { target: Target; isStaff: boo
         <div className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="duration">Length</Label>
-            <NativeSelect id="duration" value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+            <NativeSelect
+              id="duration"
+              aria-invalid={book.isError || undefined}
+              aria-describedby={book.isError ? "book-error" : undefined}
+              value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
               {DURATIONS.map((d) => (
                 <NativeSelectOption key={d} value={d}>
                   {d} minutes
@@ -92,7 +96,7 @@ function BookDialog({ target, isStaff, onClose }: { target: Target; isStaff: boo
             </div>
           ) : null}
           {book.isError ? (
-            <Alert variant="destructive" role="alert">
+            <Alert variant="destructive" role="alert" id="book-error">
               <AlertTitle>Could not book</AlertTitle>
               <AlertDescription>
                 <p>{book.error.message}</p>
