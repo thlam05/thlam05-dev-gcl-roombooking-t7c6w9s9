@@ -9,3 +9,12 @@ describe("GET /api/health", () => {
     expect(res.body).toEqual({ status: "ok" });
   });
 });
+
+describe("feature routers", () => {
+  it("are mounted but empty, so unknown paths fall through to 404", async () => {
+    for (const area of ["auth", "members", "rooms", "blocks", "calendar", "bookings", "reports", "mail"]) {
+      const res = await request(createApp()).get(`/api/${area}/nothing`);
+      expect(res.status).toBe(404);
+    }
+  });
+});

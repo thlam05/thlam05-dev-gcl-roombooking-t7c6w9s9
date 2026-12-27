@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "@/lib/auth";
 import App from "./App";
 import "./index.css";
 
@@ -16,7 +17,9 @@ createRoot(root).render(
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <App />
+          <AuthProvider>
+            <App />
+          </AuthProvider>
           <Toaster richColors closeButton />
         </TooltipProvider>
       </QueryClientProvider>

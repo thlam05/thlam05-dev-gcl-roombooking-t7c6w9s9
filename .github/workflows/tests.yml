@@ -14,11 +14,12 @@
 # The workflow_dispatch trigger stays and takes no required input, so a dispatch with only
 # {"ref": "<branch>"} still starts a run.
 #
-# No secrets and no database: the unit tests (vitest) don't connect to Postgres, and the
+# No secrets. The database specs (apps/api) run against the `services: postgres` container
+# below through DATABASE_URL. The unit tests run with coverage (90% global threshold per app);
+# the totals go to the step summary and to a `coverage` field in devfab-ci-result.json. The
 # generated API clients (packages/api-zod, packages/api-client-react) are committed, so no
-# codegen is needed before typecheck. If you add tests that need a database, add a
-# `services: postgres` block and set DATABASE_URL here. The docker build/run check is
-# build.yml; shipping an image is manual-deploy.yml.
+# codegen is needed before typecheck. The image build/run check is build.yml; shipping an
+# image is manual-deploy.yml.
 #
 # Each command runs under an inner `timeout` so a hang is reported as a failed step instead
 # of a cancelled job. The inner limits (install 600 s, typecheck 360 s, unit tests 420 s,
@@ -44,6 +45,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/scaffold_test
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: scaffold_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -83,7 +100,7 @@ jobs:
         run: |
           set -o pipefail
           D="$RUNNER_TEMP/devfab"; mkdir -p "$D"; rc=0
-          timeout -k 10 420 npm test 2>&1 | tee "$D/unit.log" || rc=${PIPESTATUS[0]}
+          timeout -k 10 420 npm run coverage --workspaces --if-present 2>&1 | tee "$D/unit.log" || rc=${PIPESTATUS[0]}
           echo "$rc" > "$D/unit.rc"
           exit "$rc"
 
@@ -119,13 +136,23 @@ jobs:
           add install Install setup
           add typecheck Typecheck
           add unit "Unit tests"
+          coverage='{}'
+          for app in api web; do
+            f="apps/$app/coverage/coverage-summary.json"
+            if [ -f "$f" ]; then
+              coverage=$(jq -c --arg app "$app" --slurpfile t "$f" \
+                '. + {($app): {lines: $t[0].total.lines.pct, statements: $t[0].total.statements.pct,
+                  functions: $t[0].total.functions.pct, branches: $t[0].total.branches.pct}}' <<<"$coverage")
+            fi
+          done
           jq -n --argjson steps "$steps" --argjson failed "$failed" --arg status "$status" \
+            --argjson coverage "$coverage" \
             --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" --arg ref "$GITHUB_REF" \
             --arg event "$GITHUB_EVENT_NAME" --argjson run_id "$GITHUB_RUN_ID" \
             --argjson run_attempt "$GITHUB_RUN_ATTEMPT" \
             '{schema: 1, workflow: "tests", repo: $repo, sha: $sha, ref: $ref, event: $event,
               run_id: $run_id, run_attempt: $run_attempt, status: $status, steps: $steps,
-              failed_steps: $failed}' > "$out"
+              failed_steps: $failed, coverage: $coverage}' > "$out"
           summary="$D/summary.md"
           {
             echo "### Devfab CI result: $status"
@@ -133,6 +160,12 @@ jobs:
             echo "| Step | Outcome | Exit code |"
             echo "|---|---|---|"
             jq -r '.steps[] | "| \(.name) | \(.outcome) | \(.exit_code // "-") |"' "$out"
+            if [ "$(jq '.coverage | length' "$out")" != 0 ]; then
+              echo
+              echo "| Coverage | Lines | Statements | Functions | Branches |"
+              echo "|---|---|---|---|---|"
+              jq -r '.coverage | to_entries[] | "| \(.key) | \(.value.lines)% | \(.value.statements)% | \(.value.functions)% | \(.value.branches)% |"' "$out"
+            fi
             if [ "$status" != passed ]; then
               echo
               echo "Warning: Failed: $(jq -r '.failed_steps | join(", ")' "$out"). Devfab is fixing it, no action needed."

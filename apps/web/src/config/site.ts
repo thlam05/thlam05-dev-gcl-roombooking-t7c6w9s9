@@ -1,18 +1,22 @@
-import { Home, type LucideIcon } from "lucide-react";
+import { CalendarDays, Home, ShieldCheck, type LucideIcon } from "lucide-react";
 
 // The app's name, locale and navigation. Every layout reads its links from here, so adding
 // a page = adding its route in App.tsx AND an entry below.
-// RENAME FIRST: the first UI ticket sets `name` (and `description`) to the product's own
-// name. "Scaffold" is a placeholder and must never reach a shipped page.
 export const site = {
-  name: "Scaffold",
-  description: "React, Vite and Express starter",
+  name: "GCL RoomBooking",
+  description: "Book a study or meeting room at the library",
   // Used by lib/format.ts for every date, number and price on screen.
-  locale: "en-US",
-  currency: "USD",
+  locale: "en-GB",
+  currency: "GBP",
 };
 
-export type NavItem = { title: string; href: string; icon: LucideIcon };
+export type NavItem = { title: string; href: string; icon: LucideIcon; role?: "member" | "staff" };
 export type NavGroup = { label: string; items: NavItem[] };
 
-export const navigation: NavItem[] = [{ title: "Home", href: "/", icon: Home }];
+// `role` hides a link from everyone below it: "member" needs any signed-in account, "staff"
+// needs a staff account. Links without a role are public.
+export const navigation: NavItem[] = [
+  { title: "Rooms", href: "/", icon: Home },
+  { title: "My bookings", href: "/my-bookings", icon: CalendarDays, role: "member" },
+  { title: "Staff", href: "/staff", icon: ShieldCheck, role: "staff" },
+];
