@@ -75,6 +75,26 @@ export function request<T>(path: string, init: { method?: string; body?: unknown
   }).then((r) => toJson<T>(r));
 }
 
+export type SlotState = "free" | "booked" | "closed";
+export type CalendarSlot = { start: string; end: string; state: SlotState; bookingId?: number; memberName?: string };
+export type CalendarRoom = { roomId: number; name: string; slots: CalendarSlot[] };
+export type MyBooking = {
+  id: number;
+  roomId: number;
+  roomName: string;
+  startsAt: string;
+  endsAt: string;
+  status: "confirmed" | "cancelled_member" | "cancelled_staff" | "completed";
+};
+export type BookingAlternative = { roomId: number; roomName: string; startsAt: string; endsAt: string };
+
+/** Free options the API offers alongside a SLOT_TAKEN rejection. */
+export function bookingAlternatives(err: unknown): BookingAlternative[] {
+  if (!(err instanceof ApiError)) return [];
+  const error = (err.body as { error?: { alternatives?: BookingAlternative[] } } | undefined)?.error;
+  return Array.isArray(error?.alternatives) ? error.alternatives : [];
+}
+
 // Typed API client. Types come from @scaffold/shared, so a contract change
 // surfaces as a type error on both sides.
 export const api = {
@@ -89,6 +109,14 @@ export const api = {
       throw err;
     }
   },
+  calendar: async (date: string): Promise<CalendarRoom[]> =>
+    (await request<{ rooms?: CalendarRoom[] }>(`/api/calendar?date=${encodeURIComponent(date)}`)).rooms ?? [],
+  myBookings: async (): Promise<MyBooking[]> =>
+    (await request<{ bookings?: MyBooking[] }>("/api/bookings/mine")).bookings ?? [],
+  book: (input: { roomId: number; startsAt: string; endsAt: string; memberId?: number }) =>
+    request<{ id: number }>("/api/bookings", { method: "POST", body: input }),
+  cancelBooking: (id: number, reason?: string) =>
+    request<{ ok: boolean }>(`/api/bookings/${id}/cancel`, { method: "POST", body: { reason } }),
   rooms: () => request<{ rooms: Room[] }>("/api/rooms").then((r) => r.rooms),
   createRoom: (input: RoomInput) => request<{ room: Room }>("/api/staff/rooms", { method: "POST", body: input }),
   updateRoom: (id: number, input: Partial<RoomInput>) =>

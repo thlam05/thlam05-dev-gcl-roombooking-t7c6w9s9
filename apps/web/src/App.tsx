@@ -3,6 +3,7 @@ import { Route, Switch } from "wouter";
 import { AppShell } from "@/components/layout/app-shell";
 import { LoadingState } from "@/components/layout/states";
 import { RequireRole } from "@/lib/auth";
+import CalendarPage from "./pages/CalendarPage";
 import ConfirmPage from "./pages/ConfirmPage";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -27,6 +28,11 @@ export default function App() {
       <Suspense fallback={<LoadingState rows={3} />}>
         <Switch>
           <Route path="/" component={HomePage} />
+          <Route path="/calendar">
+            <RequireRole role="member">
+              <CalendarPage />
+            </RequireRole>
+          </Route>
           <Route path="/signup" component={SignUpPage} />
           <Route path="/confirm" component={ConfirmPage} />
           <Route path="/login" component={LoginPage} />

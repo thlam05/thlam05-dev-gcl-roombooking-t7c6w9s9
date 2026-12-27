@@ -1,4 +1,4 @@
-import { CalendarDays, Home, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Calendar, CalendarDays, Home, ShieldCheck, type LucideIcon } from "lucide-react";
 
 // The app's name, locale and navigation. Every layout reads its links from here, so adding
 // a page = adding its route in App.tsx AND an entry below.
@@ -17,6 +17,7 @@ export type NavGroup = { label: string; items: NavItem[] };
 // needs a staff account. Links without a role are public.
 export const navigation: NavItem[] = [
   { title: "Rooms", href: "/", icon: Home },
+  { title: "Calendar", href: "/calendar", icon: Calendar, role: "member" },
   { title: "My bookings", href: "/my-bookings", icon: CalendarDays, role: "member" },
   { title: "Staff", href: "/staff", icon: ShieldCheck, role: "staff" },
 ];
