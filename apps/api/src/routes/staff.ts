@@ -12,6 +12,7 @@ import { Router, type NextFunction, type Request, type RequestHandler, type Resp
 import { audit } from "../audit";
 import { enqueueEmail } from "../email";
 import { requireStaff } from "../session";
+import { currentMonth, isMonth, launchMonth, loadMonthlyReport, monthsBetween, recentAudit, reportToCsv } from "../report";
 import { parseHHMM } from "../time";
 
 export const staffRouter = Router();
@@ -242,5 +243,39 @@ staffRouter.delete(
     }
     await audit(actor(req), "block.remove", "block", block.id);
     res.json({ ok: true });
+  }),
+);
+
+async function selectedMonth(req: Request): Promise<string> {
+  const month = req.query.month ?? currentMonth();
+  if (!isMonth(month)) throw new BadRequest("month must look like 2026-03");
+  const first = await launchMonth();
+  if (month < first || month > currentMonth()) throw new BadRequest(`month must be between ${first} and ${currentMonth()}`);
+  return month;
+}
+
+staffRouter.get(
+  "/reports/monthly",
+  handle(async (req, res) => {
+    const month = await selectedMonth(req);
+    const report = await loadMonthlyReport(month);
+    res.json({ ...report, months: monthsBetween(await launchMonth(), currentMonth()) });
+  }),
+);
+
+staffRouter.get(
+  "/reports/monthly.csv",
+  handle(async (req, res) => {
+    const month = await selectedMonth(req);
+    res.type("text/csv").set("Content-Disposition", `attachment; filename="report-${month}.csv"`);
+    res.send(reportToCsv(await loadMonthlyReport(month)));
+  }),
+);
+
+staffRouter.get(
+  "/audit",
+  handle(async (req, res) => {
+    const limit = Math.min(Math.max(Math.trunc(Number(req.query.limit)) || 100, 1), 500);
+    res.json({ entries: await recentAudit(limit) });
   }),
 );

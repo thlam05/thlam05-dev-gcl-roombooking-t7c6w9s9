@@ -7,6 +7,28 @@ export type Block = { id: number; roomId: number; startsAt: string; endsAt: stri
 export type BlockInput = { roomId: number; startsAt: string; endsAt: string; reason: string; confirm?: boolean };
 export type ConflictingBooking = { id: number; roomId: number; startsAt: string; endsAt: string };
 
+export type RoomStats = {
+  roomId: number | null;
+  bookings: number;
+  hoursBooked: number;
+  openingHours: number;
+  shareUsed: number;
+  cancelledByMember: number;
+  cancelledByStaff: number;
+  blockedHours: number;
+  busiestWeekday: number | null;
+  busiestHour: number | null;
+};
+export type MonthlyReport = { month: string; rooms: RoomStats[]; all: RoomStats; months: string[] };
+export type AuditEntry = {
+  id: number;
+  actorUserId: number | null;
+  action: string;
+  targetType: string;
+  targetId: number | null;
+  at: string;
+};
+
 export const BLOCK_REASONS = ["Event", "Cleaning", "Repair", "Library closed", "Other"] as const;
 
 export class ApiError extends Error {
@@ -78,6 +100,9 @@ export const api = {
   createBlock: (input: BlockInput) =>
     request<{ block: Block; cancelled: number }>("/api/staff/blocks", { method: "POST", body: input }),
   removeBlock: (id: number) => request<{ ok: boolean }>(`/api/staff/blocks/${id}`, { method: "DELETE" }),
+  monthlyReport: (month?: string) =>
+    request<MonthlyReport>(`/api/staff/reports/monthly${month ? `?month=${encodeURIComponent(month)}` : ""}`),
+  auditLog: () => request<{ entries: AuditEntry[] }>("/api/staff/audit").then((r) => r.entries),
   signUp: (body: { name: string; email: string; password: string }) =>
     request<{ ok: boolean }>("/api/auth/signup", { method: "POST", body }),
   confirm: (token: string) => request<{ ok: boolean }>("/api/auth/confirm", { method: "POST", body: { token } }),

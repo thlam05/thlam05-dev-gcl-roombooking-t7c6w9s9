@@ -10,6 +10,8 @@ import MyBookingsPage from "./pages/MyBookingsPage";
 import ResetPage from "./pages/ResetPage";
 import SignUpPage from "./pages/SignUpPage";
 import StaffPage from "./pages/StaffPage";
+import StaffAuditPage from "./pages/staff/StaffAuditPage";
+import StaffReportPage from "./pages/staff/StaffReportPage";
 import StaffBlocksPage from "./pages/staff/StaffBlocksPage";
 import StaffMembersPage from "./pages/staff/StaffMembersPage";
 import StaffHoursPage from "./pages/staff/StaffHoursPage";
@@ -57,6 +59,16 @@ export default function App() {
           <Route path="/staff/blocks">
             <RequireRole role="staff">
               <StaffBlocksPage />
+            </RequireRole>
+          </Route>
+          <Route path="/staff/report">
+            <RequireRole role="staff">
+              <StaffReportPage />
+            </RequireRole>
+          </Route>
+          <Route path="/staff/audit">
+            <RequireRole role="staff">
+              <StaffAuditPage />
             </RequireRole>
           </Route>
           {ExampleRoutes && <Route path="/examples/*?" component={ExampleRoutes} />}
